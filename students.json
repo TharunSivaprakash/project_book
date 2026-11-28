@@ -1,14 +1,14 @@
 {
   "students": [
-    { "name": "Ann Smith", "test_score": 78 },
-    { "name": "John Lee", "test_score": 85 },
-    { "name": "Priya Rao", "test_score": 92 },
-    { "name": "Ravi Kumar", "test_score": 64 },
-    { "name": "Sara Khan", "test_score": 71 },
-    { "name": "Liam Chen", "test_score": 88 },
-    { "name": "Maya Patel", "test_score": 95 },
-    { "name": "Noah Brown", "test_score": 59 },
-    { "name": "Zara Ali", "test_score": 80 },
-    { "name": "Omar Hassan", "test_score": 73 }
+    { "name": "Krishna", "test_score": 78 },
+    { "name": "Lakshmi", "test_score": 85 },
+    { "name": "Ganesh", "test_score": 92 },
+    { "name": "Saraswati", "test_score": 64 },
+    { "name": "sivan", "test_score": 71 },
+    { "name": "jesus", "test_score": 88 },
+    { "name": "Mary", "test_score": 95 },
+    { "name": "Ibrahim", "test_score": 59 },
+    { "name": "muruga", "test_score": 80 },
+    { "name": "allaha", "test_score": 73 }
   ]
 }
