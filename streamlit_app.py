@@ -51,6 +51,20 @@ def import_users(text, section):
     name_col, email_col, table = (
         section["name_column"], section["email_column"], section["table"]
     )
+    try:
+        dialect = csv.Sniffer().sniff(text[:2048], delimiters=",;\t")
+    except csv.Error:
+        dialect = csv.excel
+
+    reader = csv.DictReader(io.StringIO(text), dialect=dialect)
+    found = {h.strip().lower(): h for h in (reader.fieldnames or [])}
+    if name_col.lower() not in found or email_col.lower() not in found:
+        raise ValueError(
+            f"Need columns '{name_col}' and '{email_col}'. "
+            f"The first row contains: {list(found) or 'nothing'}"
+        )
+    name_key, email_key = found[name_col.lower()], found[email_col.lower()]
+
     conn = sqlite3.connect(section["database"])
     try:
         conn.execute(
@@ -58,14 +72,10 @@ def import_users(text, section):
             "id INTEGER PRIMARY KEY AUTOINCREMENT, "
             "name TEXT NOT NULL, email TEXT NOT NULL UNIQUE)"
         )
-        reader = csv.DictReader(io.StringIO(text))
-        if not {name_col, email_col} <= set(reader.fieldnames or []):
-            raise ValueError(f"CSV must have '{name_col}' and '{email_col}' columns")
-
         inserted = skipped = 0
         for row in reader:
-            name = (row.get(name_col) or "").strip()
-            email = (row.get(email_col) or "").strip().lower()
+            name = (row.get(name_key) or "").strip()
+            email = (row.get(email_key) or "").strip().lower()
             if not name or not email:
                 skipped += 1
                 continue
