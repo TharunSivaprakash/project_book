@@ -19,6 +19,9 @@ def load_config(path=None):
 
 
 def fetch_json(url, params, config):
+    if not url.startswith(("http://", "https://")):
+        return json.loads((HERE / url).read_text(encoding="utf-8"))
+
     headers = {"Accept": "application/json", **config["headers"]}
     for attempt in range(1, config["max_retries"] + 1):
         response = requests.get(
