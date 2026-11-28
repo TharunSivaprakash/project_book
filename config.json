@@ -1,16 +1,51 @@
 {
-  "api_base_url": "https://bible-api.com",
-  "default_translation": "kjv",
-  "translations": ["web", "kjv", "bsb", "bbe", "asv", "darby", "dra", "oeb-us", "oeb-cw", "webbe"],
-  "records_key": "verses",
   "headers": {},
-  "database": "bible.db",
-  "table": "lookups",
   "timeout_seconds": 15,
   "max_retries": 3,
-  "delay_seconds": 2.5,
-  "preview_rows": 50,
-  "endpoints": [
-    { "url": "https://bible-api.com/john 3:16", "params": { "translation": "kjv" } }
-  ]
+  "books": {
+    "url": "https://openlibrary.org/search.json",
+    "params": { "q": "python", "limit": 10 },
+    "records_key": "docs",
+    "columns": {
+      "title": "title",
+      "author": "author_name",
+      "publication_year": "first_publish_year"
+    },
+    "database": "assignment.db",
+    "table": "books"
+  },
+  "scores": {
+    "url": "https://openlibrary.org/search.json",
+    "params": { "q": "python", "limit": 10 },
+    "records_key": "docs",
+    "name_field": "title",
+    "score_field": "edition_count",
+    "chart_title": "Editions per Python book (stand-in for test scores)"
+  },
+  "csv_import": {
+    "file": "users.csv",
+    "database": "assignment.db",
+    "table": "users",
+    "name_column": "name",
+    "email_column": "email"
+  },
+  "scripture": {
+    "api_base_url": "https://bible-api.com",
+    "default_translation": "kjv",
+    "records_key": "verses",
+    "translations": {
+      "kjv": "King James Version",
+      "web": "World English Bible",
+      "bsb": "Berean Standard Bible",
+      "bbe": "Bible in Basic English",
+      "asv": "American Standard Version (1901)",
+      "darby": "Darby Bible",
+      "dra": "Douay-Rheims 1899 American Edition",
+      "oeb-us": "Open English Bible, US Edition",
+      "oeb-cw": "Open English Bible, Commonwealth Edition",
+      "webbe": "World English Bible, British Edition"
+    },
+    "database": "assignment.db",
+    "table": "lookups"
+  }
 }
