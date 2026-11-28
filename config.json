@@ -1,0 +1,16 @@
+{
+  "api_base_url": "https://bible-api.com",
+  "default_translation": "kjv",
+  "translations": ["web", "kjv", "bsb", "bbe", "asv", "darby", "dra", "oeb-us", "oeb-cw", "webbe"],
+  "records_key": "verses",
+  "headers": {},
+  "database": "bible.db",
+  "table": "lookups",
+  "timeout_seconds": 15,
+  "max_retries": 3,
+  "delay_seconds": 2.5,
+  "preview_rows": 50,
+  "endpoints": [
+    { "url": "https://bible-api.com/john 3:16", "params": { "translation": "kjv" } }
+  ]
+}
