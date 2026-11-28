@@ -109,7 +109,7 @@ def books_tab():
 
 def scores_tab():
     section = CONFIG["scores"]
-    st.subheader("Average score and bar chart")
+    st.subheader("Student scores: average and bar chart")
     if st.button("Load scores"):
         try:
             payload = fetch_json(section["url"], section["params"], CONFIG)
@@ -130,100 +130,12 @@ def scores_tab():
                 return
 
             average = sum(score for _, score in students) / len(students)
-            st.metric("Average score", f"{average:.2f}")
+            col1, col2 = st.columns(2)
+            col1.metric("Students", len(students))
+            col2.metric("Average score", f"{average:.2f}")
             st.caption(f"Used {len(students)} record(s), skipped {skipped}")
 
             names = [name for name, _ in students]
             values = [score for _, score in students]
             fig, ax = plt.subplots(figsize=(max(8, len(names) * 0.7), 6))
             bars = ax.bar(range(len(names)), values, color="steelblue")
-            ax.set_xticks(range(len(names)))
-            ax.set_xticklabels([n[:30] for n in names], rotation=45, ha="right")
-            ax.axhline(average, color="red", linestyle="--", label=f"Average: {average:.2f}")
-            ax.bar_label(bars, fmt="%.1f", padding=3)
-            ax.set_title(section["chart_title"])
-            ax.set_ylabel("Score")
-            ax.legend()
-            fig.tight_layout()
-            st.pyplot(fig)
-            plt.close(fig)
-        except Exception as error:
-            st.error(f"Could not load scores: {error}")
-
-
-def csv_tab():
-    section = CONFIG["csv_import"]
-    st.subheader("Import users from a CSV into SQLite")
-    upload = st.file_uploader("Upload a CSV with name and email columns", type="csv")
-    if st.button("Import"):
-        try:
-            if upload is not None:
-                text = upload.getvalue().decode("utf-8-sig")
-            else:
-                text = (HERE / section["file"]).read_text(encoding="utf-8-sig")
-            inserted, skipped = import_users(text, section)
-            st.success(f"Inserted {inserted} user(s), skipped {skipped} (blank or duplicate).")
-        except Exception as error:
-            st.error(f"Import failed: {error}")
-    st.dataframe(read_table(section["database"], section["table"]))
-
-
-def scripture_tab():
-    section = CONFIG["scripture"]
-    names = section["translations"]
-    st.subheader("Bible verse lookup, saved to SQLite")
-    with st.form("lookup"):
-        reference = st.text_input("Book, chapter and verse", placeholder="john 3:16")
-        translation = st.selectbox(
-            "Translation",
-            options=list(names),
-            index=list(names).index(section["default_translation"]),
-            format_func=lambda code: names[code],
-        )
-        submitted = st.form_submit_button("Get verse")
-
-    if submitted:
-        reference = reference.strip()
-        if not reference:
-            st.warning("Type a reference such as john 3:16 or matt 25:31-33,46.")
-        else:
-            try:
-                url = f"{section['api_base_url'].rstrip('/')}/{quote(reference, safe=' :,-')}"
-                payload = fetch_json(url, {"translation": translation}, CONFIG)
-                records = get_records(payload, section["records_key"])
-                if not records:
-                    st.info("The API returned no verses for that reference.")
-                else:
-                    fetched_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-                    rows = []
-                    for record in records:
-                        row = dict(record)
-                        row["meta_reference"] = reference
-                        row["meta_translation"] = names[translation]
-                        row["meta_fetched_at"] = fetched_at
-                        rows.append(row)
-                    append_rows(section["database"], section["table"], rows)
-                    st.success(f"Saved {len(rows)} verse(s).")
-                    st.dataframe(pd.DataFrame(rows))
-            except Exception as error:
-                st.error(f"Lookup failed: {error}")
-
-    st.markdown("**Stored lookups**")
-    st.dataframe(read_table(section["database"], section["table"]))
-
-
-st.title("Assignment")
-tab1, tab2, tab3, tab4 = st.tabs([
-    "1. Books",
-    "2. Scores chart",
-    "3. CSV import",
-    "4. Bible lookup",
-])
-with tab1:
-    books_tab()
-with tab2:
-    scores_tab()
-with tab3:
-    csv_tab()
-with tab4:
-    scripture_tab()
