@@ -14,14 +14,15 @@
     "database": "assignment.db",
     "table": "books"
   },
-  "scores": {
-    "url": "https://openlibrary.org/search.json",
-    "params": { "q": "python", "limit": 10 },
-    "records_key": "docs",
-    "name_field": "title",
-    "score_field": "edition_count",
-    "chart_title": "Editions per Python book (stand-in for test scores)"
-  },
+"scores": {
+  "url": "students.json",
+  "params": {},
+  "records_key": "students",
+  "name_field": "name",
+  "score_field": "test_score",
+  "chart_title": "Test scores by student (sample data)",
+  "chart_file": "scores_chart.png"
+},
   "csv_import": {
     "file": "users.csv",
     "database": "assignment.db",
